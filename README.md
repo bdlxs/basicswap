@@ -1,3 +1,5 @@
+> **Unofficial beta with BDLXS (BXL), not audited.** Read [bxl/README.md](bxl/README.md) first.
+
 # BasicSwap DEX (BSX)
 
 ![BasicswapDEX Preview](.github-readme/basicswap_header.jpg)
