@@ -19,8 +19,14 @@ cat <<'T'
 
 T
 read -rp "Type YES to continue: " r; [ "$r" = YES ] || exit 1
-read -rsp "Choose a password (web page and wallet): " p1; echo; read -rsp "Again: " p2; echo
-[ -n "$p1" ] && [ "$p1" = "$p2" ] || { echo "Empty or different passwords."; exit 1; }
+ask() { # ask VARIABLE "what for"
+  local a b; read -rsp "Choose a password for $2: " a; echo; read -rsp "Again: " b; echo
+  [ -n "$a" ] && [ "$a" = "$b" ] || { echo "Empty or different passwords."; exit 1; }
+  printf -v "$1" %s "$a"
+}
+ask p1 "the wallet"
+ask p2 "the web page (another one, it is less protected)"
+[ "$p1" != "$p2" ] || { echo "Use two different passwords."; exit 1; }
 
 trap '[ $? = 0 ] || echo "Not finished. Look at the error above; delete $dir before trying again."' EXIT
 mkdir -p "$dir"; python3 -m venv "$dir/venv"; pip="$dir/venv/bin/pip --disable-pip-version-check -q"
@@ -28,8 +34,8 @@ echo "Installing (a few minutes)..."
 (cd "$src" && $pip install -r requirements-build.txt --require-hashes &&
   $pip install -r requirements.txt --require-hashes --no-build-isolation && $pip install --no-build-isolation .)
 echo "Creating the wallets. Write the recovery phrase on paper: it is shown only once."
-# The same password protects the web page; read from stdin, it stays out of the process list
-printf '%s\n' "$p1" | WALLET_ENCRYPTION_PWD="$p1" "$dir/venv/bin/basicswap-prepare" --mainnet --datadir="$dir/data" \
+# The web password is read from stdin, to stay out of the process list
+printf '%s\n' "$p2" | WALLET_ENCRYPTION_PWD="$p1" "$dir/venv/bin/basicswap-prepare" --mainnet --datadir="$dir/data" \
   --withcoin=bitcoin,bdlxs --btc-mode=electrum --client-auth-password
 # Most of Particl's own seed addresses did not answer on 28 December 2026
 sed -i '1i addnode=147.93.130.110:51738\naddnode=[2a03:b0c0:3:e0::a0:9001]:51738' "$dir/data/particl/particl.conf"
