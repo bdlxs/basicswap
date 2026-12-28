@@ -19,7 +19,7 @@ server outage and chain reorganisations pass on a closed test network. A defect 
     ./bxl/install.sh
     ~/bxl-swap/start.sh
 
-Then open http://127.0.0.1:12700 and unlock the wallet. The first start downloads the Particl chain, used for messages between
+Then open http://127.0.0.1:12700 log in and unlock the wallet with your password. The first start downloads the Particl chain, used for messages between
 traders: allow several hours. You do not need any PART.
 
 ## En français

@@ -19,7 +19,7 @@ cat <<'T'
 
 T
 read -rp "Type YES to continue: " r; [ "$r" = YES ] || exit 1
-read -rsp "Choose a wallet password: " p1; echo; read -rsp "Again: " p2; echo
+read -rsp "Choose a password (web page and wallet): " p1; echo; read -rsp "Again: " p2; echo
 [ -n "$p1" ] && [ "$p1" = "$p2" ] || { echo "Empty or different passwords."; exit 1; }
 
 trap '[ $? = 0 ] || echo "Not finished. Look at the error above; delete $dir before trying again."' EXIT
@@ -28,8 +28,9 @@ echo "Installing (a few minutes)..."
 (cd "$src" && $pip install -r requirements-build.txt --require-hashes &&
   $pip install -r requirements.txt --require-hashes --no-build-isolation && $pip install --no-build-isolation .)
 echo "Creating the wallets. Write the recovery phrase on paper: it is shown only once."
-WALLET_ENCRYPTION_PWD="$p1" "$dir/venv/bin/basicswap-prepare" --mainnet --datadir="$dir/data" \
-  --withcoin=bitcoin,bdlxs --btc-mode=electrum
+# The same password protects the web page; read from stdin, it stays out of the process list
+printf '%s\n' "$p1" | WALLET_ENCRYPTION_PWD="$p1" "$dir/venv/bin/basicswap-prepare" --mainnet --datadir="$dir/data" \
+  --withcoin=bitcoin,bdlxs --btc-mode=electrum --client-auth-password
 # Most of Particl's own seed addresses did not answer on 28 December 2026
 sed -i '1i addnode=147.93.130.110:51738\naddnode=[2a03:b0c0:3:e0::a0:9001]:51738' "$dir/data/particl/particl.conf"
 cat > "$dir/start.sh" <<T
